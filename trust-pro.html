@@ -1,0 +1,461 @@
+<style>
+  :root{
+    --bg: #ECEEF0;
+    --bg-alt: #E2E5E8;
+    --surface: #F7F8F9;
+    --surface-border: rgba(20,24,29,0.09);
+    --ink: #14181D;
+    --ink-soft: #4B535C;
+    --ink-faint: #838B93;
+    --accent: #C6531A;
+    --accent-strong: #A8460F;
+    --accent-ink: #FFF8F1;
+    --line: rgba(20,24,29,0.12);
+    --plate-bg: #14161A;
+    --plate-ink: #ECEEF0;
+    --plate-soft: #9AA1A9;
+    --plate-accent: #F0813F;
+    --plate-line: rgba(255,255,255,0.14);
+    --radius: 3px;
+    --font-display: 'Rockwell Nova', 'Rockwell', 'Roboto Slab', 'Sitka Text', Georgia, 'Times New Roman', serif;
+    --font-body: 'Neue Haas Grotesk Text Pro', 'Helvetica Neue', 'Segoe UI', Arial, sans-serif;
+    --font-mono: 'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg: #15171B;
+      --bg-alt: #1B1E23;
+      --surface: #1C1F24;
+      --surface-border: rgba(255,255,255,0.09);
+      --ink: #ECEEF0;
+      --ink-soft: #A6ADB4;
+      --ink-faint: #6C737B;
+      --accent: #F0813F;
+      --accent-strong: #F79A5F;
+      --accent-ink: #14161A;
+      --line: rgba(255,255,255,0.12);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg: #15171B; --bg-alt: #1B1E23; --surface: #1C1F24; --surface-border: rgba(255,255,255,0.09);
+    --ink: #ECEEF0; --ink-soft: #A6ADB4; --ink-faint: #6C737B; --accent: #F0813F; --accent-strong: #F79A5F;
+    --accent-ink: #14161A; --line: rgba(255,255,255,0.12);
+  }
+  :root[data-theme="light"]{
+    --bg: #ECEEF0; --bg-alt: #E2E5E8; --surface: #F7F8F9; --surface-border: rgba(20,24,29,0.09);
+    --ink: #14181D; --ink-soft: #4B535C; --ink-faint: #838B93; --accent: #C6531A; --accent-strong: #A8460F;
+    --accent-ink: #FFF8F1; --line: rgba(20,24,29,0.12);
+  }
+
+  *,*::before,*::after{ box-sizing: border-box; }
+  html{ scroll-behavior: smooth; }
+  body{
+    margin:0; background: var(--bg); color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 16px; line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior: auto; }
+    *{ animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+  }
+  h1,h2,h3{ font-family: var(--font-display); text-wrap: balance; margin: 0; }
+  p{ margin: 0; }
+  a{ color: inherit; }
+  ::selection{ background: var(--accent); color: var(--accent-ink); }
+  :focus-visible{ outline: 2px solid var(--accent); outline-offset: 3px; }
+
+  .wrap{ max-width: 980px; margin: 0 auto; padding: 0 28px; }
+
+  /* ---------- topbar + subnav ---------- */
+  .topbar{
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 18px 28px; max-width: 980px; margin: 0 auto;
+  }
+  .wordmark{ font-family: var(--font-display); font-weight:700; font-size: 15px; letter-spacing: 0.06em; }
+  .wordmark span{ color: var(--accent); }
+  .doc-tag{ font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-faint); }
+
+  .subnav{
+    position: sticky; top:0; z-index: 40;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+  }
+  .subnav-inner{
+    max-width: 980px; margin:0 auto; padding: 0 28px;
+    display:flex; gap: 2px; overflow-x:auto; scrollbar-width:none;
+  }
+  .subnav-inner::-webkit-scrollbar{ display:none; }
+  .subnav a{
+    flex: 0 0 auto; text-decoration:none; font-size: 12px; letter-spacing: 0.03em;
+    color: var(--ink-faint); padding: 12px 10px; border-bottom: 2px solid transparent;
+    white-space: nowrap; font-variant-numeric: tabular-nums;
+  }
+  .subnav a b{ color: var(--ink-faint); font-weight:700; margin-right:5px; }
+  .subnav a.active{ color: var(--ink); border-bottom-color: var(--accent); }
+  .subnav a.active b{ color: var(--accent); }
+
+  /* ---------- hero (permanent dark plate) ---------- */
+  .hero{
+    background:
+      radial-gradient(1100px 420px at 18% -10%, rgba(240,129,63,0.16), transparent 60%),
+      repeating-linear-gradient(115deg, rgba(255,255,255,0.025) 0 1px, transparent 1px 64px),
+      var(--plate-bg);
+    color: var(--plate-ink);
+    padding: 56px 28px 46px;
+    border-bottom: 1px solid var(--plate-line);
+  }
+  .hero-inner{ max-width: 980px; margin:0 auto; }
+  .eyebrow{
+    font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--plate-accent); margin-bottom: 22px; opacity:0; animation: rise .6s ease-out .1s forwards;
+  }
+  .hero h1{
+    font-size: clamp(2.5rem, 5.4vw, 4.1rem); line-height: 1.02; font-weight: 700; letter-spacing: -0.01em;
+    opacity:0; animation: rise .7s ease-out .2s forwards;
+  }
+  .hero h2{
+    font-family: var(--font-body); font-weight: 400; font-size: clamp(1.05rem, 2vw, 1.35rem);
+    color: var(--plate-soft); margin-top: 14px; max-width: 42ch;
+    opacity:0; animation: rise .7s ease-out .32s forwards;
+  }
+  .hero p{
+    margin-top: 22px; max-width: 60ch; color: #C7CCD1; font-size: 15.5px;
+    opacity:0; animation: rise .7s ease-out .42s forwards;
+  }
+  @keyframes rise{ from{ opacity:0; transform: translateY(10px);} to{ opacity:1; transform:translateY(0);} }
+
+  .stat-plate{
+    margin-top: 36px; display:grid; grid-template-columns: repeat(4,1fr);
+    border-top: 1px solid var(--plate-line); border-bottom: 1px solid var(--plate-line);
+    opacity:0; animation: rise .7s ease-out .54s forwards;
+  }
+  .stat-plate div{ padding: 16px 18px 16px 0; border-left: 1px solid var(--plate-line); padding-left:18px; }
+  .stat-plate div:first-child{ border-left:none; padding-left:0; }
+  .stat-plate .num{
+    font-family: var(--font-mono); font-size: 12px; color: var(--plate-accent);
+    letter-spacing: 0.03em; margin-bottom: 6px; display:block;
+  }
+  .stat-plate .label{ font-size: 13.5px; color: var(--plate-ink); }
+  @media (max-width: 700px){
+    .stat-plate{ grid-template-columns: repeat(2,1fr); }
+    .stat-plate div:nth-child(3){ border-left:none; padding-left:0; }
+  }
+
+  /* ---------- table of contents ---------- */
+  .toc{ padding: 52px 28px 20px; }
+  .toc-head{ font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-faint); margin-bottom: 18px; }
+  .toc-list{ list-style:none; margin:0; padding:0; display:grid; grid-template-columns: 1fr 1fr; gap: 0 32px; border-top: 1px solid var(--line); }
+  .toc-list li{ border-bottom: 1px solid var(--line); }
+  .toc-list a{
+    display:flex; align-items:baseline; gap: 14px; text-decoration:none; padding: 13px 2px;
+    color: var(--ink-soft); transition: color .15s ease, gap .15s ease;
+  }
+  .toc-list a:hover{ color: var(--ink); gap: 18px; }
+  .toc-list a b{ font-family: var(--font-mono); font-size: 12.5px; color: var(--accent); font-weight:600; }
+  @media (max-width: 640px){ .toc-list{ grid-template-columns: 1fr; } }
+
+  /* ---------- chapters ---------- */
+  .chapter{ padding: 50px 28px 6px; scroll-margin-top: 58px; }
+  .chapter-head{ max-width: 980px; margin: 0 auto 30px; display:flex; gap: 22px; align-items:baseline; }
+  .chapter-num{ font-family: var(--font-mono); font-size: 14px; color: var(--accent); font-weight:600; flex: 0 0 auto; }
+  .chapter-head h2{ font-size: clamp(1.5rem, 3vw, 2rem); }
+  .chapter-intro{ max-width: 980px; margin: 10px auto 0; color: var(--ink-soft); font-size: 15px; max-width: 60ch; }
+
+  .card-grid{
+    max-width: 980px; margin: 0 auto; display:grid; gap: 1px;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    background: var(--line); border: 1px solid var(--line); border-radius: var(--radius); overflow:hidden;
+  }
+  .card{
+    background: var(--surface); padding: 22px 22px 24px; border-left: 2px solid transparent;
+    transition: border-color .18s ease, background .18s ease;
+  }
+  .card:hover{ border-left-color: var(--accent); background: var(--bg-alt); }
+  .card h3{ font-size: 16px; font-weight: 700; margin-bottom: 8px; letter-spacing: -0.005em; }
+  .card p{ color: var(--ink-soft); font-size: 14px; line-height: 1.55; }
+
+  .chapter-close{ height: 46px; }
+
+  /* ---------- tech chapter ---------- */
+  .tech-grid{
+    max-width: 980px; margin:0 auto; display:grid; gap:1px;
+    grid-template-columns: repeat(auto-fit, minmax(280px,1fr));
+    background: var(--line); border:1px solid var(--line); border-radius: var(--radius); overflow:hidden;
+  }
+  .tech-card{ background: var(--surface); padding: 22px; }
+  .tech-card .tag{ font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-faint); }
+  .tech-card .name{ font-family: var(--font-mono); font-weight:700; font-size: 15px; color: var(--accent); margin: 8px 0 10px; }
+  .tech-card p{ color: var(--ink-soft); font-size: 13.5px; }
+
+  /* ---------- resume phrases ---------- */
+  .phrases{ max-width: 980px; margin: 0 auto; display:flex; flex-direction:column; gap: 1px; background: var(--line); border:1px solid var(--line); border-radius: var(--radius); overflow:hidden; }
+  .phrase{ background: var(--surface); padding: 22px 24px; display:flex; gap:18px; align-items:flex-start; justify-content:space-between; }
+  .phrase-text{ font-size: 15px; line-height: 1.65; color: var(--ink); max-width: 74ch; }
+  .copy-btn{
+    flex: 0 0 auto; font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.04em;
+    text-transform: uppercase; background: transparent; color: var(--ink-soft);
+    border: 1px solid var(--surface-border); border-radius: var(--radius); padding: 8px 12px;
+    cursor: pointer; transition: color .15s ease, border-color .15s ease, background .15s ease;
+    white-space: nowrap;
+  }
+  .copy-btn:hover{ color: var(--ink); border-color: var(--ink-soft); }
+  .copy-btn.copied{ color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }
+  @media (max-width: 640px){ .phrase{ flex-direction:column; } .copy-btn{ align-self:flex-start; } }
+
+  /* ---------- scroll reveal ---------- */
+  .reveal{ opacity:0; transform: translateY(14px); transition: opacity .6s ease, transform .6s ease; }
+  .reveal.in-view{ opacity:1; transform: translateY(0); }
+
+  /* ---------- footer ---------- */
+  footer{
+    margin-top: 60px; background: var(--plate-bg); color: var(--plate-ink);
+    padding: 40px 28px 32px; border-top: 1px solid var(--plate-line);
+  }
+  .footer-inner{ max-width: 980px; margin:0 auto; display:flex; justify-content:space-between; align-items:center; gap: 20px; flex-wrap:wrap; }
+  .footer-word{ font-family: var(--font-display); font-weight:700; font-size: 15px; }
+  .footer-word span{ color: var(--plate-accent); }
+  .footer-meta{ font-family: var(--font-mono); font-size: 12px; color: var(--plate-soft); }
+  .footer-chips{ display:flex; gap: 8px; flex-wrap:wrap; }
+  .footer-chips span{ font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.05em; color: var(--plate-soft); border: 1px solid var(--plate-line); border-radius: var(--radius); padding: 5px 9px; }
+</style>
+
+<header class="topbar">
+  <div class="wordmark">TRUST<span>·</span>PRO</div>
+  <div class="doc-tag">Documentação técnica</div>
+</header>
+
+<nav class="subnav" id="subnav">
+  <div class="subnav-inner">
+    <a href="#modulo-01"><b>01</b>Vendas</a>
+    <a href="#modulo-02"><b>02</b>Operação</a>
+    <a href="#modulo-03"><b>03</b>Financeiro</a>
+    <a href="#modulo-04"><b>04</b>Estoque</a>
+    <a href="#modulo-05"><b>05</b>Configuração</a>
+    <a href="#modulo-06"><b>06</b>Acesso</a>
+    <a href="#modulo-07"><b>07</b>Tecnologias</a>
+    <a href="#modulo-08"><b>08</b>Currículo</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-inner">
+    <div class="eyebrow">Documentação de projeto — para currículo</div>
+    <h1>Trust Pro</h1>
+    <h2>Sistema de gestão para estética automotiva</h2>
+    <p>Um SaaS completo, do agendamento ao financeiro, criado para donos de estúdios de estética automotiva administrarem o negócio inteiro em um único lugar — no computador ou no celular.</p>
+    <div class="stat-plate">
+      <div><span class="num">QTD</span><span class="label">22 módulos</span></div>
+      <div><span class="num">PLATAFORMA</span><span class="label">Web + PWA instalável</span></div>
+      <div><span class="num">MODELO</span><span class="label">Assinatura recorrente</span></div>
+      <div><span class="num">ACESSO</span><span class="label">Multiusuário com permissões</span></div>
+    </div>
+  </div>
+</section>
+
+<nav class="toc" id="sumario">
+  <div class="toc-head">Nesta documentação</div>
+  <ul class="toc-list">
+    <li><a href="#modulo-01"><b>01</b> Vendas & relacionamento</a></li>
+    <li><a href="#modulo-05"><b>05</b> Configuração & marca</a></li>
+    <li><a href="#modulo-02"><b>02</b> Operação do dia a dia</a></li>
+    <li><a href="#modulo-06"><b>06</b> Acesso, papéis & assinatura</a></li>
+    <li><a href="#modulo-03"><b>03</b> Financeiro & equipe</a></li>
+    <li><a href="#modulo-07"><b>07</b> Tecnologias utilizadas</a></li>
+    <li><a href="#modulo-04"><b>04</b> Estoque</a></li>
+    <li><a href="#modulo-08"><b>08</b> Para o currículo</a></li>
+  </ul>
+</nav>
+
+<main>
+
+  <section class="chapter" id="modulo-01">
+    <div class="chapter-head reveal">
+      <span class="chapter-num">01</span>
+      <div><h2>Vendas & relacionamento</h2><p class="chapter-intro">Tudo que envolve captar, atender e manter clientes voltando.</p></div>
+    </div>
+    <div class="card-grid reveal">
+      <div class="card"><h3>Clientes</h3><p>Cadastro completo com histórico de serviços, busca rápida por nome ou telefone.</p></div>
+      <div class="card"><h3>Veículos</h3><p>Cada carro vinculado ao seu dono, com marca, modelo, placa e ano.</p></div>
+      <div class="card"><h3>Ordens de Serviço</h3><p>Criação e acompanhamento de status (aguardando → em andamento → finalizado), valor, técnico responsável e comissão, com geração de PDF.</p></div>
+      <div class="card"><h3>Orçamentos</h3><p>Geração de orçamento com prazo de validade, envio direto por WhatsApp e conversão em Ordem de Serviço com um clique.</p></div>
+      <div class="card"><h3>Mensalistas</h3><p>Planos recorrentes por cliente individual ou por empresa/frota, com quantidade e preço configuráveis por plano; cada lavagem gera OS e entra no financeiro automaticamente.</p></div>
+      <div class="card"><h3>Fidelidade</h3><p>Programa de carimbos por visita, com resgate de recompensa configurável.</p></div>
+    </div>
+    <div class="chapter-close"></div>
+  </section>
+
+  <section class="chapter" id="modulo-02">
+    <div class="chapter-head reveal">
+      <span class="chapter-num">02</span>
+      <div><h2>Operação do dia a dia</h2><p class="chapter-intro">O fluxo de trabalho dentro do próprio estúdio.</p></div>
+    </div>
+    <div class="card-grid reveal">
+      <div class="card"><h3>Agenda</h3><p>Agendamentos com confirmação e lembrete automático enviados por WhatsApp.</p></div>
+      <div class="card"><h3>Vistoria</h3><p>Checklist de vistoria do veículo na entrada e na saída, com registro de fotos.</p></div>
+      <div class="card"><h3>Pátio</h3><p>Controle visual de onde cada veículo está estacionado dentro do estúdio.</p></div>
+      <div class="card"><h3>Página pública de agendamento</h3><p>Página própria onde o cliente final escolhe o serviço e reserva um horário sozinho, sem precisar ligar.</p></div>
+    </div>
+    <div class="chapter-close"></div>
+  </section>
+
+  <section class="chapter" id="modulo-03">
+    <div class="chapter-head reveal">
+      <span class="chapter-num">03</span>
+      <div><h2>Financeiro & equipe</h2><p class="chapter-intro">Visão do que entra, do que sai, e de quem faz o trabalho acontecer.</p></div>
+    </div>
+    <div class="card-grid reveal">
+      <div class="card"><h3>Financeiro</h3><p>Receita, despesas e lucro líquido, com gráfico de evolução mês a mês.</p></div>
+      <div class="card"><h3>Funcionários</h3><p>Cadastro da equipe, comissão por serviço e desempenho individual (OS no mês, receita gerada).</p></div>
+      <div class="card"><h3>Pós-venda</h3><p>Lista automática de clientes sumidos há 30+ dias e aniversariantes do mês, para campanhas de retorno.</p></div>
+      <div class="card"><h3>Relatórios</h3><p>Receita x despesas e lucro por período, exportáveis em PDF e Excel.</p></div>
+    </div>
+    <div class="chapter-close"></div>
+  </section>
+
+  <section class="chapter" id="modulo-04">
+    <div class="chapter-head reveal">
+      <span class="chapter-num">04</span>
+      <div><h2>Estoque</h2><p class="chapter-intro">Controle de produto sem precisar contar prateleira.</p></div>
+    </div>
+    <div class="card-grid reveal">
+      <div class="card"><h3>Produtos & consumo automático</h3><p>Cada serviço tem um consumo de produto configurado (ex: 50ml de shampoo por lavagem) — ao finalizar uma OS, o estoque desconta sozinho.</p></div>
+      <div class="card"><h3>Alertas & lista de compras</h3><p>Aviso de estoque baixo/crítico e lista automática do que precisa ser comprado.</p></div>
+      <div class="card"><h3>Reposição & estorno</h3><p>Entrada de novo lote soma ao valor investido; excluir uma OS devolve exatamente o que ela havia consumido.</p></div>
+    </div>
+    <div class="chapter-close"></div>
+  </section>
+
+  <section class="chapter" id="modulo-05">
+    <div class="chapter-head reveal">
+      <span class="chapter-num">05</span>
+      <div><h2>Configuração & marca</h2><p class="chapter-intro">Como o estúdio molda o sistema e a comunicação com o cliente final.</p></div>
+    </div>
+    <div class="card-grid reveal">
+      <div class="card"><h3>Catálogo de serviços</h3><p>Preço, custo padrão de mão de obra e consumo de produto definidos uma vez por serviço.</p></div>
+      <div class="card"><h3>Mensagens automáticas</h3><p>Textos de confirmação, lembrete, orçamento e recuperação de cliente prontos, com espaço para complemento personalizado — sem risco de quebrar a mensagem.</p></div>
+      <div class="card"><h3>Temas visuais</h3><p>Aparência clara ou escura, à escolha do usuário.</p></div>
+      <div class="card"><h3>Dados & backup</h3><p>Backup automático diário e exportação completa dos dados do negócio.</p></div>
+    </div>
+    <div class="chapter-close"></div>
+  </section>
+
+  <section class="chapter" id="modulo-06">
+    <div class="chapter-head reveal">
+      <span class="chapter-num">06</span>
+      <div><h2>Acesso, papéis & assinatura</h2><p class="chapter-intro">Quem entra, o que cada um vê, e como o negócio se sustenta.</p></div>
+    </div>
+    <div class="card-grid reveal">
+      <div class="card"><h3>Login por assinatura</h3><p>Cadastro com verificação por e-mail, teste grátis de 7 dias, cobrança recorrente mensal.</p></div>
+      <div class="card"><h3>Acesso de funcionário</h3><p>A dona convida um funcionário, que ganha login próprio com visão restrita ao operacional — sem ver custo, lucro ou dados financeiros — e perde acesso automaticamente se a assinatura atrasar.</p></div>
+      <div class="card"><h3>Multiplataforma</h3><p>Funciona no navegador e como aplicativo instalável (PWA) no celular, com os dados sincronizados entre todos os aparelhos.</p></div>
+    </div>
+    <div class="chapter-close"></div>
+  </section>
+
+  <section class="chapter tech-chapter" id="modulo-07">
+    <div class="chapter-head reveal">
+      <span class="chapter-num">07</span>
+      <div><h2>Tecnologias utilizadas</h2><p class="chapter-intro">Por trás da interface — útil se quem lê o currículo quiser entender a arquitetura.</p></div>
+    </div>
+    <div class="tech-grid reveal">
+      <div class="tech-card"><div class="tag">Interface</div><div class="name">Next.js 14 · React · TypeScript</div><p>Aplicação web reativa, com renderização otimizada e tipagem estática.</p></div>
+      <div class="tech-card"><div class="tag">Banco de dados & login</div><div class="name">Supabase (PostgreSQL)</div><p>Autenticação, dados em tempo real e regras de segurança por linha (RLS) para isolar cada cliente.</p></div>
+      <div class="tech-card"><div class="tag">Pagamentos</div><div class="name">Stripe</div><p>Assinatura recorrente, período de teste grátis e portal de cobrança do próprio cliente.</p></div>
+      <div class="tech-card"><div class="tag">E-mail transacional</div><div class="name">Resend + SMTP</div><p>Envio de confirmação de cadastro, convite de funcionário e recuperação de senha.</p></div>
+      <div class="tech-card"><div class="tag">Hospedagem</div><div class="name">Vercel</div><p>Publicação contínua a cada atualização de código.</p></div>
+      <div class="tech-card"><div class="tag">App instalável</div><div class="name">PWA / Service Worker</div><p>Permite instalar o sistema como app no celular, sem passar por loja de aplicativos.</p></div>
+    </div>
+    <div class="chapter-close"></div>
+  </section>
+
+  <section class="chapter resume-chapter" id="modulo-08">
+    <div class="chapter-head reveal">
+      <span class="chapter-num">08</span>
+      <div><h2>Para o currículo</h2><p class="chapter-intro">Frases prontas para adaptar — cada uma descreve uma frente real de trabalho no projeto, não só uma lista de telas.</p></div>
+    </div>
+    <div class="phrases reveal">
+      <div class="phrase">
+        <p class="phrase-text">Idealizei, especifiquei e conduzi o desenvolvimento de ponta a ponta de um sistema SaaS completo de gestão para estética automotiva (Trust Pro), com mais de 20 módulos — de agendamento e ordens de serviço a estoque, financeiro e controle de acesso por papel.</p>
+        <button class="copy-btn" type="button">Copiar</button>
+      </div>
+      <div class="phrase">
+        <p class="phrase-text">Defini o modelo de negócio de assinatura recorrente (cobrança via Stripe com período de teste gratuito) e a arquitetura de acesso multiusuário, com permissões diferenciadas entre proprietária e funcionários.</p>
+        <button class="copy-btn" type="button">Copiar</button>
+      </div>
+      <div class="phrase">
+        <p class="phrase-text">Desenhei fluxos operacionais completos — do agendamento automatizado via WhatsApp ao controle de estoque com desconto automático vinculado a cada serviço prestado.</p>
+        <button class="copy-btn" type="button">Copiar</button>
+      </div>
+      <div class="phrase">
+        <p class="phrase-text">Conduzi testes reais em produção, identificação e priorização de correções, e configuração de infraestrutura (banco de dados, hospedagem, pagamentos e e-mail transacional).</p>
+        <button class="copy-btn" type="button">Copiar</button>
+      </div>
+      <div class="phrase">
+        <p class="phrase-text">Projeto desenvolvido em parceria com o Claude Code (Anthropic), atuando como responsável por requisitos, decisões de produto e validação — um exemplo real de construção de software assistida por IA.</p>
+        <button class="copy-btn" type="button">Copiar</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <div>
+      <div class="footer-word">TRUST<span>·</span>PRO</div>
+      <div class="footer-meta">Documentação técnica · v1.0</div>
+    </div>
+    <div class="footer-chips">
+      <span>NEXT.JS 14</span><span>REACT</span><span>TYPESCRIPT</span><span>SUPABASE</span><span>STRIPE</span><span>VERCEL</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  (function(){
+    var sections = document.querySelectorAll('.chapter');
+    var links = document.querySelectorAll('.subnav a');
+    var linkMap = {};
+    links.forEach(function(a){ linkMap[a.getAttribute('href').slice(1)] = a; });
+
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if(entry.isIntersecting){
+          links.forEach(function(a){ a.classList.remove('active'); });
+          var link = linkMap[entry.target.id];
+          if(link) link.classList.add('active');
+        }
+      });
+    }, { rootMargin: '-15% 0px -70% 0px', threshold: 0 });
+    sections.forEach(function(s){ io.observe(s); });
+
+    var reveals = document.querySelectorAll('.reveal');
+    var ro = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if(entry.isIntersecting){
+          entry.target.classList.add('in-view');
+          ro.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1 });
+    reveals.forEach(function(el){ ro.observe(el); });
+
+    document.querySelectorAll('.copy-btn').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var text = btn.previousElementSibling.innerText;
+        navigator.clipboard.writeText(text).then(function(){
+          var original = btn.textContent;
+          btn.textContent = 'Copiado';
+          btn.classList.add('copied');
+          setTimeout(function(){
+            btn.textContent = original;
+            btn.classList.remove('copied');
+          }, 1600);
+        });
+      });
+    });
+  })();
+</script>
